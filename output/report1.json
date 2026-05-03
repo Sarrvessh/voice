@@ -1,0 +1,134 @@
+{
+  "candidate": "Sarvesh PV",
+  "role": "Senior Software Engineer — Backend",
+  "session_id": "a1b2c3d4",
+  "overall_score": 8.2,
+  "dimensions": [
+    {
+      "name": "System Design",
+      "score": 9.0,
+      "justification": "Sarvesh demonstrated expert-level system design thinking. When asked about designing a distributed rate limiter, he immediately considered the trade-offs between accuracy and performance, walked through token bucket vs sliding window approaches, and addressed distributed coordination via Redis with eventual consistency. His discussion of edge cases (burst handling, clock skew) showed production-hardened experience. When probed on how the design would change at 10x scale, he proposed consistent hashing and local rate limiting with periodic sync — a mature answer.",
+      "citations": [
+        "I'd use a token bucket algorithm because it allows bursts while still enforcing a long-term rate. For a distributed system, I'd store the bucket state in Redis with a Lua script for atomicity — but I'd accept eventual consistency for performance.",
+        "At 10x scale, you can't have every request hitting a central Redis. I'd shard by client ID using consistent hashing, do local rate limiting in each service instance, and periodically sync counters."
+      ]
+    },
+    {
+      "name": "Python Depth",
+      "score": 8.5,
+      "justification": "Strong practical Python knowledge. Demonstrated understanding of async/await patterns, generator-based streaming, and type hints. His explanation of when to use asyncio vs multithreading was nuanced — he correctly identified I/O-bound workloads as the async sweet spot and CPU-bound work for multiprocessing. When asked about common Python pitfalls in production, he cited the GIL, mutable default arguments, and import side effects with concrete debugging stories.",
+      "citations": [
+        "For an API handling 10K concurrent connections, I'd use asyncio with FastAPI. Each request is mostly waiting on DB or external service calls, so cooperative multitasking is more efficient than spinning up threads.",
+        "I once debugged a memory leak that turned out to be a closure capturing a large object. Using memory_profiler and objgraph helped pinpoint it."
+      ]
+    },
+    {
+      "name": "Database & Data Modeling",
+      "score": 7.5,
+      "justification": "Solid understanding of PostgreSQL optimization and caching patterns. His CQRS implementation at ShopMax was practical. However, when asked about query optimization for a complex JOIN scenario, he focused on indexing but didn't discuss query planner analysis (EXPLAIN ANALYZE), partial indexes, or materialized views until prompted. His Redis experience is strong — described cache invalidation strategies including write-through and cache-aside with their trade-offs.",
+      "citations": [
+        "At ShopMax, I separated the read and write paths. Writes went to PostgreSQL directly, and reads came from a denormalized Redis cache that was updated via change data capture.",
+        "Cache invalidation is the hard part. We used a write-through pattern for critical data and cache-aside with TTL for less critical data."
+      ]
+    },
+    {
+      "name": "Debugging & Production Operations",
+      "score": 8.0,
+      "justification": "Demonstrated a systematic debugging approach. His story about debugging a distributed transaction failure showed good instincts — checking logs, tracing request IDs across services, reproducing locally, and writing a regression test. Mentioned observability tools (structured logging, distributed tracing, metrics). Could have discussed postmortem practices or runbooks more thoroughly.",
+      "citations": [
+        "I start with logs and metrics to narrow down the time window and affected services. Then I look for correlated deployments or config changes. If I can reproduce it locally, I'll write a test that fails, fix it, and the test stays as a regression guard.",
+        "We used OpenTelemetry for distributed tracing — being able to follow a request ID across 8 microservices cut our debugging time in half."
+      ]
+    },
+    {
+      "name": "Communication & Mentorship",
+      "score": 8.0,
+      "justification": "Clear, structured communicator. Explained complex concepts (saga pattern, CQRS) in accessible terms without oversimplifying. When asked about mentoring, described a specific framework: pairing on design docs before implementation, code review with explanations rather than just corrections, and running internal tech talks. Could improve on handling disagreement — when asked about a time he disagreed with a technical decision, his answer was somewhat vague.",
+      "citations": [
+        "I pair with juniors on design docs first — that's where the biggest impact is. During code review, I don't just say 'change this to X', I explain why X is better in this context.",
+        "I started a bi-weekly engineering lunch where anyone can present something they learned. It's low-pressure and has surfaced some great ideas."
+      ]
+    }
+  ],
+  "question_breakdown": [
+    {
+      "question_id": "q1",
+      "question_text": "Design a distributed rate limiter that can handle 100K requests per second across multiple service instances. Walk me through your approach.",
+      "dimension": "System Design",
+      "score": 9.0,
+      "response_summary": "Chose token bucket algorithm for burst tolerance. Proposed Redis for shared state with Lua scripts for atomic operations. Discussed trade-off between accuracy and latency. For scale, proposed consistent hashing sharding and local rate limiting with periodic sync. Covered edge cases including clock skew and Redis failover.",
+      "citation": "I'd use a token bucket algorithm because it allows bursts while still enforcing a long-term rate. For a distributed system, I'd store the bucket state in Redis with a Lua script for atomicity — but I'd accept eventual consistency for performance.",
+      "notes": "Exceptional answer. Covered algorithm choice, distributed coordination, scale considerations, and edge cases unprompted."
+    },
+    {
+      "question_id": "q2",
+      "question_text": "You mentioned using async Python and Go for different services. When would you choose one over the other, and what are the trade-offs?",
+      "dimension": "Python Depth",
+      "score": 8.5,
+      "response_summary": "Python async for I/O-bound services with rapid iteration needs. Go for CPU-bound or latency-critical services. Acknowledged Go's better concurrency model with goroutines and channels. Noted Python's ecosystem advantage for data processing and ML integration. Realistic about both ecosystems.",
+      "citation": "For an API handling 10K concurrent connections, I'd use asyncio with FastAPI. Each request is mostly waiting on DB or external service calls, so cooperative multitasking is more efficient than spinning up threads.",
+      "notes": "Nuanced answer — didn't advocate for one language, gave context-dependent reasoning."
+    },
+    {
+      "question_id": "q3",
+      "question_text": "You implemented CQRS at ShopMax. Describe the architecture, what problems it solved, and what new problems it introduced.",
+      "dimension": "Database & Data Modeling",
+      "score": 7.5,
+      "response_summary": "Separated read and write paths. Writes to normalized PostgreSQL, reads from denormalized Redis updated via CDC. Solved read latency but introduced eventual consistency challenges. Discussed handling stale reads with versioning.",
+      "citation": "At ShopMax, I separated the read and write paths. Writes went to PostgreSQL directly, and reads came from a denormalized Redis cache that was updated via change data capture.",
+      "notes": "Good practical explanation. Would have scored higher if they discussed write-side scaling or materialized views."
+    },
+    {
+      "question_id": "q4",
+      "question_text": "Tell me about the hardest production bug you've debugged. What was your process and what did you learn?",
+      "dimension": "Debugging & Production Operations",
+      "score": 8.0,
+      "response_summary": "Described a distributed saga transaction failure where partial commits left inconsistent state. Process: correlated logs across services using request IDs, found a race condition in the compensation logic, reproduced with integration tests, fixed, and added monitoring alerts for similar patterns.",
+      "citation": "I start with logs and metrics to narrow down the time window and affected services. Then I look for correlated deployments or config changes.",
+      "notes": "Systematic approach with good tooling awareness. Would benefit from more detail on the root cause analysis step."
+    },
+    {
+      "question_id": "q5",
+      "question_text": "How do you approach mentoring junior engineers? Give me a specific example.",
+      "dimension": "Communication & Mentorship",
+      "score": 8.0,
+      "response_summary": "Three-phase approach: pair on design docs, explain code review feedback, encourage knowledge sharing. Specific example of helping a junior design a service that was initially over-engineered — guided them toward a simpler approach by asking questions rather than dictating.",
+      "citation": "I pair with juniors on design docs first — that's where the biggest impact is. During code review, I don't just say 'change this to X', I explain why X is better in this context.",
+      "notes": "Mature mentoring philosophy. The specific example demonstrated good coaching instincts."
+    },
+    {
+      "question_id": "q6",
+      "question_text": "Walk me through how you'd design a saga-based distributed transaction for a payment processing flow that spans three services.",
+      "dimension": "System Design",
+      "score": 8.5,
+      "response_summary": "Described orchestrated saga with a coordinator service. Each step has a corresponding compensation action. Discussed idempotency keys for at-least-once delivery safety. Mentioned using outbox pattern for reliable message publishing. Identified failure modes and compensating strategies.",
+      "citation": "I'd use an orchestrated saga with a coordinator tracking the state machine. Each service call has a compensating action registered before the forward call executes.",
+      "notes": "Production-quality answer. Mentioned patterns they've actually implemented at FinPay."
+    },
+    {
+      "question_id": "q7",
+      "question_text": "You contribute to kafka-python. What improvements have you made and what's your perspective on Kafka's protocol design?",
+      "dimension": "Python Depth",
+      "score": 8.0,
+      "response_summary": "Fixed a consumer group rebalancing bug related to heartbeat thread safety. Discussed Kafka's log-based architecture and its implications for ordering guarantees. Showed genuine enthusiasm for open source.",
+      "citation": "The protocol is elegantly simple — topics, partitions, offsets. It's a distributed commit log at heart, and the simplicity is what makes it so reliable.",
+      "notes": "Demonstrated deep understanding gained from actually working on the codebase, not just using it."
+    }
+  ],
+  "strengths": [
+    "Exceptional system design instincts — consistently considers trade-offs, edge cases, and failure modes without prompting (candidate said: 'I'd accept eventual consistency for performance' when designing the rate limiter)",
+    "Strong production experience with distributed patterns — has implemented saga, CQRS, and event sourcing in production systems, not just read about them (candidate said: 'Each service call has a compensating action registered before the forward call executes')",
+    "Nuanced language and framework selection — chooses tools based on context rather than dogma (candidate said: 'Python for I/O-bound with rapid iteration, Go for latency-critical services')",
+    "Mature mentoring approach — focuses on teaching through design review and explanation, not just code correction (candidate said: 'I don't just say change this to X, I explain why X is better in this context')",
+    "Active open-source contributor — demonstrates genuine technical curiosity beyond job requirements"
+  ],
+  "improvements": [
+    "Database optimization depth — focused heavily on caching strategies but showed less familiarity with query planner analysis and advanced SQL optimization techniques. When asked about complex JOIN optimization, did not mention EXPLAIN ANALYZE or materialized views.",
+    "Conflict resolution in technical discussions — when asked about disagreeing with a team decision, the answer was somewhat generic. Would benefit from a more concrete example showing how they navigate disagreement productively.",
+    "Observability strategy — described ad-hoc debugging well but didn't articulate a systematic observability philosophy (SLOs, error budgets, alerting thresholds). Could strengthen this with more structured thinking about production reliability.",
+    "Broader architectural pattern knowledge — strong on patterns they've personally used (CQRS, saga, event sourcing) but less discussion of alternatives or when NOT to use these patterns. Showed slight tendency toward pattern enthusiasm over pattern skepticism."
+  ],
+  "red_flags": [],
+  "recommendation": "Strong Yes",
+  "summary": "Alex is a strong senior backend engineer with exceptional system design skills and deep production experience. His distributed systems knowledge is battle-tested — he's implemented the patterns he discusses at scale. He would be an asset to any team building high-throughput backend services, and his mentoring approach would strengthen junior engineers. While he could deepen his database optimization and observability strategy skills, these are coachable areas that don't detract from his core strengths. Recommend moving forward to the next stage."
+}

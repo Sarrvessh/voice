@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Interview Agent</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div id="app">
+    <header id="app-header">
+      <div class="logo">
+        <span class="logo-icon">&#9670;</span>
+        <span class="logo-text">Technical Interview Agent</span>
+      </div>
+      <nav id="step-nav">
+        <button class="step-tab active" data-step="setup">1. Setup</button>
+        <button class="step-tab" data-step="interview" disabled>2. Interview</button>
+        <button class="step-tab" data-step="report" disabled>3. Report</button>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section id="step-setup" class="step-panel active"></section>
+      <section id="step-interview" class="step-panel"></section>
+      <section id="step-report" class="step-panel"></section>
+    </main>
+  </div>
+
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/setup.js"></script>
+  <script src="/static/js/interview.js"></script>
+  <script src="/static/js/report.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
